@@ -1,0 +1,28 @@
+{
+  "name": "@clavia/agent-memory-benchmarks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible Tardigrade agent memory benchmarks across DolphinBench, LongMemEval V1, LongMemEval V2, BEAM, and Continual Learning Bench.",
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "scripts": {
+    "setup": "bun run scripts/setup.ts",
+    "typecheck": "tsc --noEmit",
+    "eval:dolphinbench:log": "python3 benchmarks/dolphinbench/run_log.py",
+    "eval:dolphinbench:sessions": "python3 benchmarks/dolphinbench/run_sessions.py",
+    "eval:dolphinbench:icl": "python3 benchmarks/dolphinbench/run_icl.py",
+    "grade:dolphinbench": "python3 benchmarks/dolphinbench/grade.py",
+    "eval:lme-v1:sessions": "bun run benchmarks/longmemeval-v1/sessions.ts",
+    "eval:lme-v1:log": "bun run benchmarks/longmemeval-v1/log.ts",
+    "eval:lme-v1:icl": "bun run benchmarks/longmemeval-v1/icl.ts",
+    "grade:lme-v1": "python3 benchmarks/longmemeval-v1/grader.py",
+    "eval:lme-v2:ingest": "bun run benchmarks/longmemeval-v2/tools/lme-v2/ingest.ts",
+    "eval:lme-v2:query": "bun run benchmarks/longmemeval-v2/tools/lme-v2/query.ts",
+    "eval:beam:log": "bun run benchmarks/beam/log.ts",
+    "eval:beam:icl": "bun run benchmarks/beam/icl.ts",
+    "grade:beam": "python3 benchmarks/beam/grader.py",
+    "sidecar:cl-bench": "bun run benchmarks/cl-bench/sessions_sidecar.ts"
+  }
+}
