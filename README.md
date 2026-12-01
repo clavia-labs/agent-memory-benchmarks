@@ -4,7 +4,7 @@ Reproducible Tardigrade agent setups, custom `sessions` library, and benchmark r
 
 ## Setup
 
-Requires [Bun](https://bun.sh) (`>=1.4.0`) and Python 3 (for upstream benchmark graders and harnesses).
+Requires [Bun](https://bun.sh) (`>=1.4.0`) and Python 3.11+ (for upstream benchmark graders and harnesses).
 
 ```sh
 bun run setup
@@ -26,7 +26,8 @@ export DATASETS_DIR=/path/to/datasets
 ├── lib/
 │   └── sessions.ts            # Multi-session SQLite/FTS5 library (sessions_list, sessions_search, sessions_read, sessions_query)
 ├── scripts/
-│   └── setup.ts               # Links Tardigrade workspace packages and optional upstream harnesses
+│   ├── setup.ts               # Links Tardigrade workspace packages and optional upstream harnesses
+│   └── run-dolphinbench.ts    # Auto-detects DolphinBench .venv Python before invoking wrappers
 └── benchmarks/
     ├── dolphinbench/          # Tardigrade log, sessions, and ICL runners + official grader
     ├── longmemeval-v1/        # LongMemEval V1 (S and M) sessions, log, and ICL runners + grader
@@ -37,30 +38,30 @@ export DATASETS_DIR=/path/to/datasets
 
 ## Running benchmarks
 
-Each benchmark can be run directly with `bun run`. Pass `--help` to any command to inspect all flags (`--model`, `--reasoning-effort`, `--out`, `--limit`, `--concurrency`).
+Each benchmark runs through `bun run`. Use `--limit` / `--limit-per-persona` / `--q-limit` for quick smoke runs.
 
 ### DolphinBench
 
 ```sh
-DOLPHINBENCH_DIR=$DATASETS_DIR/dolphinbench bun run eval:dolphinbench:log -- --model gpt-5.6-luna --reasoning-effort high
-DOLPHINBENCH_DIR=$DATASETS_DIR/dolphinbench bun run eval:dolphinbench:sessions -- --model gpt-6.1-sol --reasoning-effort high
-DOLPHINBENCH_DIR=$DATASETS_DIR/dolphinbench bun run eval:dolphinbench:icl -- --model gpt-6.1-sol --reasoning-effort high
-DOLPHINBENCH_DIR=$DATASETS_DIR/dolphinbench bun run grade:dolphinbench -- --run-dir runs/<run>
+DOLPHINBENCH_DIR=$DATASETS_DIR/dolphinbench bun run eval:dolphinbench:log -- --model gpt-5.6-luna --reasoning-effort high --out runs/dolphinbench-log
+DOLPHINBENCH_DIR=$DATASETS_DIR/dolphinbench bun run eval:dolphinbench:sessions -- --model gpt-6.1-sol --reasoning-effort high --out runs/dolphinbench-sessions
+DOLPHINBENCH_DIR=$DATASETS_DIR/dolphinbench bun run eval:dolphinbench:icl -- --model gpt-6.1-sol --reasoning-effort high --out runs/dolphinbench-icl
+DOLPHINBENCH_DIR=$DATASETS_DIR/dolphinbench bun run grade:dolphinbench -- --run-dir runs/dolphinbench-log
 ```
 
 ### LongMemEval V1 (S and M)
 
 ```sh
-bun run eval:lme-v1:sessions -- --data $DATASETS_DIR/longmemeval-v1/longmemeval_s_cleaned.json --model gpt-6.1-sol --reasoning-effort high
-bun run eval:lme-v1:icl -- --data $DATASETS_DIR/longmemeval-v1/longmemeval_s_cleaned.json --model gpt-6.1-sol --reasoning-effort high
-bun run grade:lme-v1 -- --run-dir runs/<run>
+bun run eval:lme-v1:sessions -- --dataset $DATASETS_DIR/longmemeval-v1/longmemeval_s_cleaned.json --split s --model gpt-6.1-sol --reasoning-effort high --out runs/lme-v1-s
+bun run eval:lme-v1:icl -- --dataset $DATASETS_DIR/longmemeval-v1/longmemeval_s_cleaned.json --split s --model gpt-6.1-sol --reasoning-effort high --out runs/lme-v1-s-icl
+bun run grade:lme-v1 -- --run-dir runs/lme-v1-s
 ```
 
 ### LongMemEval V2 (Small Vision)
 
 ```sh
-bun run eval:lme-v2:ingest -- --trajectories <trajectories.jsonl> --out <workspace>
-bun run eval:lme-v2:query -- --workspace <workspace> --question "<question>" --model gpt-6.1-terra --reasoning-effort medium
+bun run eval:lme-v2:ingest -- --trajectories <trajectories.jsonl> --storage <storage-dir>
+bun run eval:lme-v2:query -- --base <storage-dir> --sandbox <sandbox-dir> --out <out-json>
 ```
 
 To run the full 451-question Small Vision split through the upstream harness, pass `benchmarks/longmemeval-v2/adapter.py` (`TardigradeMemory`) to `vendor/LongMemEval-V2/benchmarks/longmemeval_v2/run_eval.py`.
@@ -68,13 +69,13 @@ To run the full 451-question Small Vision split through the upstream harness, pa
 ### BEAM (100K, 500K, 1M, 10M)
 
 ```sh
-bun run eval:beam:log -- --data $DATASETS_DIR/beam/100k --model gpt-6.1-sol --reasoning-effort high --prompt-version v2
-bun run eval:beam:log -- --data $DATASETS_DIR/beam-10m --model gpt-6.1-sol --reasoning-effort high --prompt-version v1
-bun run eval:beam:icl -- --data $DATASETS_DIR/beam/100k --model gpt-6.1-sol --reasoning-effort high
-bun run grade:beam -- --run-dir runs/<run>
+bun run eval:beam:log -- --data-dir $DATASETS_DIR/beam/100k --model gpt-6.1-sol --reasoning-effort high --prompt-v2 --out runs/beam-100k
+bun run eval:beam:log -- --data-dir $DATASETS_DIR/beam-10m --model gpt-6.1-sol --reasoning-effort high --out runs/beam-10m
+bun run eval:beam:icl -- --data-dir $DATASETS_DIR/beam/100k --model gpt-6.1-sol --reasoning-effort high --out runs/beam-100k-icl
+bun run grade:beam -- --run-dir runs/beam-100k
 ```
 
-Note: BEAM-100K, 500K, and 1M use `--prompt-version v2` (tuned on 20 BEAM-100K questions). BEAM-10M, DolphinBench, LongMemEval V1, LongMemEval V2, and Continual Learning Bench use generic prompts.
+Note: BEAM-100K, 500K, and 1M use `--prompt-v2` (tuned on 20 BEAM-100K questions). BEAM-10M, DolphinBench, LongMemEval V1, LongMemEval V2, and Continual Learning Bench use generic prompts.
 
 ### Continual Learning Bench (`database_exploration`)
 
