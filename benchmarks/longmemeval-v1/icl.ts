@@ -140,7 +140,7 @@ function makeModelServices(provider: ProviderKind, modelId: string, reasoningEff
   const connection = provider === "bedrock"
     ? { protocol: "bedrock-converse" as const, baseUrl: `https://bedrock-runtime.${region}.amazonaws.com`, env: [envName], region }
     : provider === "openai"
-      ? { protocol: "openai-responses" as const, baseUrl: "https://api.openai.com/v1", env: [envName] }
+      ? { protocol: "openai-responses" as const, baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: [envName] }
       : { protocol: "openai-chat-completions" as const, baseUrl: "https://openrouter.ai/api/v1", env: [envName] }
 
   const definitions: ModelLockData = {

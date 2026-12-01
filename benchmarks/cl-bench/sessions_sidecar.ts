@@ -72,7 +72,7 @@ function makeModelLayer(modelId: string, reasoningEffort: string) {
 
   const connection = isVercel
     ? { protocol: "openai-chat-completions" as const, baseUrl: "https://ai-gateway.vercel.sh/v1", env: [envName] }
-    : { protocol: "openai-responses" as const, baseUrl: "https://api.openai.com/v1", env: [envName] }
+    : { protocol: "openai-responses" as const, baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: [envName] }
 
   const definitions: ModelLockData = {
     schema: 2,

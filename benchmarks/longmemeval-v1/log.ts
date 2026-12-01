@@ -129,7 +129,7 @@ function makeServices(modelId: string, reasoningEffort: string, apiKey: string) 
   const definitions: ModelLockData = {
     schema: 2,
     providers: {
-      openai: { protocol: "openai-responses", baseUrl: "https://api.openai.com/v1", env: ["OPENAI_API_KEY"] },
+      openai: { protocol: "openai-responses", baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: ["OPENAI_API_KEY"] },
     },
     models: [
       {

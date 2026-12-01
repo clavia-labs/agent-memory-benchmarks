@@ -8,6 +8,7 @@ Requires [Bun](https://bun.sh) (`>=1.4.0`) and Python 3.11+ (for upstream benchm
 
 ```sh
 bun run setup
+bun run smoke   # runs offline mock end-to-end tests across benchmarks
 ```
 
 `bun run setup` wires `@clavia/tardigrade-*` dependencies from `TARDIGRADE_DIR`, a sibling `../tardigrade` checkout, or a fresh clone into `vendor/tardigrade`. Pass `--upstream` to also clone the upstream LongMemEval V2 and Continual Learning Bench Python harnesses into `vendor/`.
@@ -69,9 +70,9 @@ To run the full 451-question Small Vision split through the upstream harness, pa
 ### BEAM (100K, 500K, 1M, 10M)
 
 ```sh
-bun run eval:beam:log -- --data-dir $DATASETS_DIR/beam/100k --model gpt-6.1-sol --reasoning-effort high --prompt-v2 --out runs/beam-100k
-bun run eval:beam:log -- --data-dir $DATASETS_DIR/beam-10m --model gpt-6.1-sol --reasoning-effort high --out runs/beam-10m
-bun run eval:beam:icl -- --data-dir $DATASETS_DIR/beam/100k --model gpt-6.1-sol --reasoning-effort high --out runs/beam-100k-icl
+bun run eval:beam:log -- --data-dir $DATASETS_DIR/beam/100k/exported --model gpt-6.1-sol --reasoning-effort high --prompt-v2 --out runs/beam-100k
+bun run eval:beam:log -- --data-dir $DATASETS_DIR/beam-10m/exported --model gpt-6.1-sol --reasoning-effort high --out runs/beam-10m
+bun run eval:beam:icl -- --data-dir $DATASETS_DIR/beam/100k/exported --model gpt-6.1-sol --reasoning-effort high --out runs/beam-100k-icl
 bun run grade:beam -- --run-dir runs/beam-100k
 ```
 

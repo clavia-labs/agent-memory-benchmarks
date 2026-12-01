@@ -9,6 +9,7 @@
   },
   "scripts": {
     "setup": "bun run scripts/setup.ts",
+    "smoke": "bun run scripts/smoke-test.ts",
     "typecheck": "tsc --noEmit",
     "eval:dolphinbench:log": "bun run scripts/run-dolphinbench.ts benchmarks/dolphinbench/run_log.py",
     "eval:dolphinbench:sessions": "bun run scripts/run-dolphinbench.ts benchmarks/dolphinbench/run_sessions.py",

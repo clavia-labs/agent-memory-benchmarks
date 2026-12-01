@@ -336,7 +336,7 @@ async function runIngest(ingestJson: string, storage: string, persona: string, m
 
   const definitions: ModelLockData = {
     schema: 2,
-    providers: { openai: { protocol: "openai-responses", baseUrl: "https://api.openai.com/v1", env: ["OPENAI_API_KEY"] } },
+    providers: { openai: { protocol: "openai-responses", baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: ["OPENAI_API_KEY"] } },
     models: [{
       provider: "openai", model_id: model, contextWindowTokens: 1_050_000, maxOutputTokens: 32_768,
       toolCall: true, structuredOutput: true, inputModalities: ["text"], outputModalities: ["text"], source: "ingest-only",
@@ -421,7 +421,7 @@ async function main() {
     const definitions: ModelLockData = {
       schema: 2,
       providers: {
-        openai: { protocol: "openai-responses", baseUrl: "https://api.openai.com/v1", env: ["OPENAI_API_KEY"] },
+        openai: { protocol: "openai-responses", baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: ["OPENAI_API_KEY"] },
       },
       models: [
         {

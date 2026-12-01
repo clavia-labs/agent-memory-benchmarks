@@ -302,7 +302,7 @@ async function main() {
       providers: {
         openai: {
           protocol: "openai-responses",
-          baseUrl: "https://api.openai.com/v1",
+          baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1",
           env: ["OPENAI_API_KEY"],
         },
       },
