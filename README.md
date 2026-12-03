@@ -2,6 +2,8 @@
 
 Reproducible Tardigrade agent setups, custom `sessions` and `wiki` libraries, and benchmark runners for **The bitter lesson for agent memory**.
 
+Full evaluation trajectories, predictions, official grades, and cost logs are published on HuggingFace at [clavia-labs/agent-memory-benchmarks](https://huggingface.co/datasets/clavia-labs/agent-memory-benchmarks).
+
 ## Setup
 
 Requires [Bun](https://bun.sh) (`>=1.4.0`) and [uv](https://docs.astral.sh/uv/) (Python 3.11+ dependencies are declared in `pyproject.toml`).
