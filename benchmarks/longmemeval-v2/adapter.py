@@ -3,8 +3,12 @@ import subprocess
 import threading
 from pathlib import Path
 
-from benchmarks.longmemeval_v2.memory_modules.codex import CodexMemory
-from benchmarks.longmemeval_v2.memory_modules.memory import register_memory, require
+try:
+    from memory_modules.memory import register_memory, require
+    from memory_modules.codex import CodexMemory
+except ModuleNotFoundError:
+    from benchmarks.longmemeval_v2.memory_modules.memory import register_memory, require
+    from benchmarks.longmemeval_v2.memory_modules.codex import CodexMemory
 
 
 @register_memory
@@ -22,7 +26,7 @@ class TardigradeMemory(CodexMemory):
     def __init__(self, memory_params: dict[str, object]) -> None:
         params = dict(memory_params)
         tardigrade_params = dict(params.get("tardigrade_params", {}) or {})
-        root = tardigrade_params.get("root")
+        root = tardigrade_params.get("root") or str(Path(__file__).resolve().parent)
         require(isinstance(root, str) and root.strip(), "tardigrade_params.root must name the tardigrade checkout")
         bun = tardigrade_params.get("bun", "bun")
         codex_params = dict(params.get("codex_params", {}) or {})

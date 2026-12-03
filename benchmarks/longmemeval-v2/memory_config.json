@@ -1,0 +1,12 @@
+{
+  "memory_type": "tardigrade",
+  "memory_params": {
+    "tardigrade_params": {
+      "bun": "bun",
+      "policy": {
+        "model": "gpt-6.1-terra",
+        "reasoningEffort": "medium"
+      }
+    }
+  }
+}

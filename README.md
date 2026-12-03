@@ -65,12 +65,18 @@ bun run grade:lme-v1 -- --run-dir runs/lme-v1-s
 
 ### LongMemEval V2 (Small Vision)
 
+Run `bun run setup --upstream` once, then launch the unmodified upstream `xiaowu0162/LongMemEval-V2` harness with `TardigradeMemory` registered:
+
+```sh
+bun run eval:lme-v2 -- --memory-config-path benchmarks/longmemeval-v2/memory_config.json --trajectories-path <trajectories.json> --questions-path <questions.json> --output-dir runs/lme-v2
+```
+
+Individual ingest and query steps can also be invoked directly:
+
 ```sh
 bun run eval:lme-v2:ingest -- --trajectories <trajectories.jsonl> --storage <storage-dir>
 bun run eval:lme-v2:query -- --base <storage-dir> --sandbox <sandbox-dir> --out <out-json>
 ```
-
-To run the full 451-question Small Vision split through the upstream harness, pass `benchmarks/longmemeval-v2/adapter.py` (`TardigradeMemory`) with `tardigrade_params.root` pointing to `benchmarks/longmemeval-v2`.
 
 ### BEAM (100K, 500K, 1M, 10M)
 

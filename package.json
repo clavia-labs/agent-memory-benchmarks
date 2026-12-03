@@ -20,6 +20,7 @@
     "eval:lme-v1:log": "bun run benchmarks/longmemeval-v1/log.ts",
     "eval:lme-v1:icl": "bun run benchmarks/longmemeval-v1/icl.ts",
     "grade:lme-v1": "uv run python benchmarks/longmemeval-v1/grader.py",
+    "eval:lme-v2": "uv run --extra lme-v2 python benchmarks/longmemeval-v2/run_eval.py",
     "eval:lme-v2:ingest": "bun run benchmarks/longmemeval-v2/tools/lme-v2/ingest.ts",
     "eval:lme-v2:query": "bun run benchmarks/longmemeval-v2/tools/lme-v2/query.ts",
     "eval:beam:log": "bun run benchmarks/beam/log.ts",
