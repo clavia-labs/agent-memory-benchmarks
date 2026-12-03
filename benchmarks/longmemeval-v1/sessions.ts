@@ -259,7 +259,7 @@ async function runItem(
 
 async function main() {
   const args = parseArgs(process.argv.slice(2))
-  const { apiKey } = resolveConnection(args.model)
+  const { apiKey } = resolveConnection()
 
   const loaders = loadItemEntries(args.dataset, args.offset, args.limit)
   const runsDir = join(args.out, "runs")

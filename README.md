@@ -15,18 +15,17 @@ bun run smoke   # runs offline mock end-to-end tests across benchmarks
 
 `bun run setup` pins `clavia-labs/tardigrade` (`593ca911`) in `vendor/tardigrade` (or links `TARDIGRADE_DIR` / sibling `../tardigrade`; pass `--fresh` to force a clean pinned clone). Pass `--upstream` to also clone pinned commits of `LongMemEval-V2` (`2cc8c540`) and `continual-learning-bench` (`5f8c50eb`) into `vendor/` and auto-symlink `benchmarks/cl-bench/tardigrade_sessions`.
 
-Set either a generic OpenAI-compatible/Anthropic endpoint (`MODEL_BASE_URL` + `MODEL_API_KEY`) or provider-specific keys before running evaluations:
+Configure a generic model provider for the Tardigrade agent runners, plus any provider keys required by upstream benchmark graders:
 
 ```sh
-# Option A: Generic provider (works with any OpenAI-compatible gateway, vLLM, Ollama, proxy)
-export MODEL_BASE_URL=https://...
+# Tardigrade agent runners (works with OpenAI, Anthropic, OpenRouter, vLLM, Ollama, or any proxy)
+export MODEL_BASE_URL=https://api.openai.com/v1   # or https://api.anthropic.com, https://openrouter.ai/api/v1
 export MODEL_API_KEY=...
-export MODEL_PROTOCOL=openai-chat-completions   # or openai-responses | anthropic-messages
+export MODEL_PROTOCOL=openai-responses            # or openai-chat-completions | anthropic-messages
 
-# Option B: Direct provider keys (auto-detected from --model)
-export OPENAI_API_KEY=...
-export ANTHROPIC_API_KEY=...
-export OPENROUTER_API_KEY=...                   # also used for LongMemEval V2 Qwen3.5-9B reader
+# Upstream benchmark graders and harnesses (only needed when running those graders)
+export OPENAI_API_KEY=...                         # LLM judge in DolphinBench, LongMemEval, and BEAM graders
+export OPENROUTER_API_KEY=...                     # Qwen3.5-9B reader in LongMemEval V2
 
 export DATASETS_DIR=/path/to/datasets
 ```
@@ -35,7 +34,7 @@ export DATASETS_DIR=/path/to/datasets
 
 ```text
 ├── lib/
-│   ├── model.ts               # Generic provider resolver (MODEL_BASE_URL/MODEL_API_KEY -> Anthropic / OpenRouter / OpenAI)
+│   ├── model.ts               # Generic provider config (MODEL_BASE_URL, MODEL_API_KEY, MODEL_PROTOCOL)
 │   ├── sessions.ts            # Multi-session SQLite/FTS5 library (sessions_list, sessions_search, sessions_read, sessions_query)
 │   ├── wiki.ts                # Wiki library contract (wiki_list, wiki_read, wiki_search, wiki_links, wiki_note, wiki_notes, wiki_write, wiki_set_index)
 │   └── bun-wiki.ts            # SQLite/FTS5 Bun backend for the wiki and dreaming loop

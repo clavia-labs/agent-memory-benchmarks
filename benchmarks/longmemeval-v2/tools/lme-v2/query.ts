@@ -260,7 +260,7 @@ function readUsageAndTrajectory(storageDir: string, modelId: string) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2))
-  const { apiKey } = resolveConnection(args.modelId)
+  const { apiKey } = resolveConnection()
 
   const sessionsDir = join(args.base, "sessions")
   const indexPath = join(args.base, "index.sqlite")

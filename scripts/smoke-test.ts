@@ -205,8 +205,9 @@ const server = Bun.serve({
 
 const env = {
   ...process.env,
-  OPENAI_API_KEY: "mock-key",
-  OPENAI_BASE_URL: `http://127.0.0.1:${server.port}/v1`,
+  MODEL_API_KEY: "mock-key",
+  MODEL_BASE_URL: `http://127.0.0.1:${server.port}/v1`,
+  MODEL_PROTOCOL: "openai-responses",
 }
 
 async function runCheck(label: string, cmd: string[]) {

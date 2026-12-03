@@ -198,8 +198,8 @@ function parseArgs(argv: readonly string[]) {
   }
 }
 
-function resolveApiKey(provider: ProviderKind, modelId = ""): { readonly envName: string; readonly apiKey: string } {
-  const conn = resolveConnection(modelId, provider)
+function resolveApiKey(): { readonly envName: string; readonly apiKey: string } {
+  const conn = resolveConnection()
   return { envName: conn.envName, apiKey: conn.apiKey }
 }
 
@@ -211,8 +211,8 @@ function gitHead(cwd: string): string {
   }
 }
 
-function makeServices(provider: ProviderKind, modelId: string, reasoningEffort: string, _envName: string, _apiKey: string) {
-  const { live } = createModelLayer({ modelId, reasoningEffort, provider, timeoutMs: 300_000 })
+function makeServices(_provider: ProviderKind, modelId: string, reasoningEffort: string, _envName: string, _apiKey: string) {
+  const { live } = createModelLayer({ modelId, reasoningEffort, timeoutMs: 300_000 })
   const toolsLayer = libraryServices([log]).pipe(Layer.provide(journal(LOG_POLICY)))
   return Layer.mergeAll(modelInfo, modelActs, toolsLayer).pipe(Layer.provide(live))
 }
