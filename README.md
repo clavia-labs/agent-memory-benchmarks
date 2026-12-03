@@ -1,17 +1,17 @@
 # Agent Memory Benchmarks
 
-Reproducible Tardigrade agent setups, custom `sessions` library, and benchmark runners for **The bitter lesson for agent memory**.
+Reproducible Tardigrade agent setups, custom `sessions` and `wiki` libraries, and benchmark runners for **The bitter lesson for agent memory**.
 
 ## Setup
 
-Requires [Bun](https://bun.sh) (`>=1.4.0`) and Python 3.11+ (for upstream benchmark graders and harnesses).
+Requires [Bun](https://bun.sh) (`>=1.4.0`) and [uv](https://docs.astral.sh/uv/) (Python 3.11+ dependencies are declared in `pyproject.toml`).
 
 ```sh
 bun run setup
 bun run smoke   # runs offline mock end-to-end tests across benchmarks
 ```
 
-`bun run setup` wires `@clavia/tardigrade-*` dependencies from `TARDIGRADE_DIR`, a sibling `../tardigrade` checkout, or a fresh clone into `vendor/tardigrade`. Pass `--upstream` to also clone the upstream LongMemEval V2 and Continual Learning Bench Python harnesses into `vendor/`.
+`bun run setup` pins `clavia-labs/tardigrade` (`593ca911`) in `vendor/tardigrade` (or links `TARDIGRADE_DIR` / sibling `../tardigrade`; pass `--fresh` to force a clean pinned clone). Pass `--upstream` to also clone pinned commits of `LongMemEval-V2` (`2cc8c540`) and `continual-learning-bench` (`5f8c50eb`) into `vendor/` and auto-symlink `benchmarks/cl-bench/tardigrade_sessions`.
 
 Set provider keys in your shell before running evaluations:
 
@@ -25,16 +25,21 @@ export DATASETS_DIR=/path/to/datasets
 
 ```text
 ├── lib/
-│   └── sessions.ts            # Multi-session SQLite/FTS5 library (sessions_list, sessions_search, sessions_read, sessions_query)
+│   ├── sessions.ts            # Multi-session SQLite/FTS5 library (sessions_list, sessions_search, sessions_read, sessions_query)
+│   ├── wiki.ts                # Wiki library contract (wiki_list, wiki_read, wiki_search, wiki_links, wiki_note, wiki_notes, wiki_write, wiki_set_index)
+│   └── bun-wiki.ts            # SQLite/FTS5 Bun backend for the wiki and dreaming loop
 ├── scripts/
-│   ├── setup.ts               # Links Tardigrade workspace packages and optional upstream harnesses
-│   └── run-dolphinbench.ts    # Auto-detects DolphinBench .venv Python before invoking wrappers
+│   ├── setup.ts               # Pins Tardigrade and optional upstream harnesses in vendor/
+│   ├── smoke-test.ts          # Offline mock OpenAI Responses API end-to-end verification
+│   ├── run-dolphinbench.ts    # Auto-detects DolphinBench .venv or uv Python
+│   └── export-beam.py         # Converts upstream BEAM .parquet files into exported/conv_*.json
+├── pyproject.toml             # uv-managed Python dependencies (openai, pyyaml, pyarrow)
 └── benchmarks/
     ├── dolphinbench/          # Tardigrade log, sessions, and ICL runners + official grader
     ├── longmemeval-v1/        # LongMemEval V1 (S and M) sessions, log, and ICL runners + grader
     ├── longmemeval-v2/        # LongMemEval V2 Small Vision ingest/query tools + Python harness adapter
     ├── beam/                  # BEAM (100K, 500K, 1M, 10M) log and ICL runners + official grader
-    └── cl-bench/              # Continual Learning Bench sidecar + raw-log and dreaming adapters
+    └── cl-bench/              # Continual Learning Bench sidecar + tardigrade_sessions (log and log+wiki dreaming)
 ```
 
 ## Running benchmarks
@@ -65,9 +70,17 @@ bun run eval:lme-v2:ingest -- --trajectories <trajectories.jsonl> --storage <sto
 bun run eval:lme-v2:query -- --base <storage-dir> --sandbox <sandbox-dir> --out <out-json>
 ```
 
-To run the full 451-question Small Vision split through the upstream harness, pass `benchmarks/longmemeval-v2/adapter.py` (`TardigradeMemory`) to `vendor/LongMemEval-V2/benchmarks/longmemeval_v2/run_eval.py`.
+To run the full 451-question Small Vision split through the upstream harness, pass `benchmarks/longmemeval-v2/adapter.py` (`TardigradeMemory`) with `tardigrade_params.root` pointing to `benchmarks/longmemeval-v2`.
 
 ### BEAM (100K, 500K, 1M, 10M)
+
+Export the upstream `.parquet` files once:
+
+```sh
+bun run export:beam -- --parquet $DATASETS_DIR/beam/100K.parquet --out $DATASETS_DIR/beam/100k/exported
+```
+
+Then run and grade:
 
 ```sh
 bun run eval:beam:log -- --data-dir $DATASETS_DIR/beam/100k/exported --model gpt-6.1-sol --reasoning-effort high --prompt-v2 --out runs/beam-100k
@@ -80,7 +93,7 @@ Note: BEAM-100K, 500K, and 1M use `--prompt-v2` (tuned on 20 BEAM-100K questions
 
 ### Continual Learning Bench (`database_exploration`)
 
-Copy or symlink `benchmarks/cl-bench/tardigrade_sessions` (raw logs) and `benchmarks/cl-bench/tardigrade` (dreaming) into `vendor/continual-learning-bench/src/systems/`, then run the upstream `database_exploration` schedule with `--system tardigrade_sessions` or `--system tardigrade`. The Python adapter automatically spawns `benchmarks/cl-bench/sessions_sidecar.ts` via Bun.
+Run `bun run setup --upstream` to clone `continual-learning-bench` (`5f8c50eb`) and automatically symlink `benchmarks/cl-bench/tardigrade_sessions` into `vendor/continual-learning-bench/src/systems/tardigrade_sessions`. Then run the upstream `database_exploration` schedule with `--system tardigrade_sessions` (`mode="log"` for raw logs or `mode="log+wiki"` for dreaming).
 
 ## Upstream datasets
 

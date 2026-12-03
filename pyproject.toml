@@ -1,0 +1,10 @@
+[project]
+name = "agent-memory-benchmarks"
+version = "0.1.0"
+description = "Python graders and harness wrappers for Tardigrade agent memory benchmarks."
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.0.0",
+    "pyarrow>=15.0.0",
+    "pyyaml>=6.0.0",
+]

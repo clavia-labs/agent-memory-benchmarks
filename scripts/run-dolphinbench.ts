@@ -9,9 +9,13 @@ if (!script) {
 
 const dolphinDir = resolve(process.env.DOLPHINBENCH_DIR ?? "datasets/dolphinbench")
 const venvPython = resolve(dolphinDir, ".venv/bin/python")
-const python = process.env.PYTHON ?? (existsSync(venvPython) ? venvPython : "python3")
+const cmd = process.env.PYTHON
+  ? [process.env.PYTHON, script, ...rest]
+  : existsSync(venvPython)
+    ? [venvPython, script, ...rest]
+    : ["uv", "run", "python", script, ...rest]
 
-const proc = Bun.spawnSync([python, script, ...rest], {
+const proc = Bun.spawnSync(cmd, {
   stdio: ["inherit", "inherit", "inherit"],
   env: { ...process.env, DOLPHINBENCH_DIR: dolphinDir },
 })

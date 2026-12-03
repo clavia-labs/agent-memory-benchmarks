@@ -11,6 +11,7 @@
     "setup": "bun run scripts/setup.ts",
     "smoke": "bun run scripts/smoke-test.ts",
     "typecheck": "tsc --noEmit",
+    "export:beam": "uv run python scripts/export-beam.py",
     "eval:dolphinbench:log": "bun run scripts/run-dolphinbench.ts benchmarks/dolphinbench/run_log.py",
     "eval:dolphinbench:sessions": "bun run scripts/run-dolphinbench.ts benchmarks/dolphinbench/run_sessions.py",
     "eval:dolphinbench:icl": "bun run scripts/run-dolphinbench.ts benchmarks/dolphinbench/run_icl.py",
@@ -18,12 +19,12 @@
     "eval:lme-v1:sessions": "bun run benchmarks/longmemeval-v1/sessions.ts",
     "eval:lme-v1:log": "bun run benchmarks/longmemeval-v1/log.ts",
     "eval:lme-v1:icl": "bun run benchmarks/longmemeval-v1/icl.ts",
-    "grade:lme-v1": "python3 benchmarks/longmemeval-v1/grader.py",
+    "grade:lme-v1": "uv run python benchmarks/longmemeval-v1/grader.py",
     "eval:lme-v2:ingest": "bun run benchmarks/longmemeval-v2/tools/lme-v2/ingest.ts",
     "eval:lme-v2:query": "bun run benchmarks/longmemeval-v2/tools/lme-v2/query.ts",
     "eval:beam:log": "bun run benchmarks/beam/log.ts",
     "eval:beam:icl": "bun run benchmarks/beam/icl.ts",
-    "grade:beam": "python3 benchmarks/beam/grader.py",
+    "grade:beam": "uv run python benchmarks/beam/grader.py",
     "sidecar:cl-bench": "bun run benchmarks/cl-bench/sessions_sidecar.ts"
   }
 }

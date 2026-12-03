@@ -2,6 +2,8 @@ node_modules
 vendor
 datasets
 runs
+.venv
+uv.lock
 .env
 .env.*
 __pycache__/
