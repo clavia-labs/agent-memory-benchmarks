@@ -65,14 +65,21 @@ function getArg(argv: readonly string[], flag: string): string | undefined {
 }
 
 function makeModelLayer(modelId: string, reasoningEffort: string) {
-  const isVercel = modelId.includes("/")
-  const lockProvider = isVercel ? "vercel" : "openai"
-  const envName = isVercel ? "VERCEL_AIG_KEY" : "OPENAI_API_KEY"
+  const isRouted = modelId.includes("/")
+  const useOpenRouter = isRouted && (Boolean(process.env.OPENROUTER_API_KEY) || !process.env.VERCEL_AIG_KEY)
+  const lockProvider = isRouted ? (useOpenRouter ? "openrouter" : "vercel") : "openai"
+  const envName = isRouted ? (useOpenRouter ? "OPENROUTER_API_KEY" : "VERCEL_AIG_KEY") : "OPENAI_API_KEY"
   const apiKey = process.env[envName]
   if (!apiKey) throw new Error(`Set ${envName}.`)
 
-  const connection = isVercel
-    ? { protocol: "openai-chat-completions" as const, baseUrl: "https://ai-gateway.vercel.sh/v1", env: [envName] }
+  const connection = isRouted
+    ? {
+        protocol: "openai-chat-completions" as const,
+        baseUrl: useOpenRouter
+          ? (process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1")
+          : (process.env.VERCEL_AIG_BASE_URL ?? "https://ai-gateway.vercel.sh/v1"),
+        env: [envName],
+      }
     : { protocol: "openai-responses" as const, baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: [envName] }
 
   const definitions: ModelLockData = {
@@ -82,13 +89,13 @@ function makeModelLayer(modelId: string, reasoningEffort: string) {
       {
         provider: lockProvider,
         model_id: modelId,
-        contextWindowTokens: isVercel ? 1_000_000 : 1_050_000,
+        contextWindowTokens: isRouted ? 1_000_000 : 1_050_000,
         maxOutputTokens: 16_384,
         toolCall: true,
         structuredOutput: true,
         inputModalities: ["text"],
         outputModalities: ["text"],
-        options: isVercel ? { reasoning_effort: reasoningEffort } : { reasoning: { effort: reasoningEffort } },
+        options: isRouted ? { reasoning_effort: reasoningEffort } : { reasoning: { effort: reasoningEffort } },
         source: "local-bench",
       },
     ],

@@ -1,6 +1,6 @@
 # Agent Memory Benchmarks
 
-Reproducible Tardigrade agent setups, custom `sessions` and `wiki` libraries, and benchmark runners for **The bitter lesson for agent memory**.
+Reproducible Tardigrade agent setups, custom `sessions` and `wiki` libraries, and benchmark runners for [The bitter lesson for agent memory](https://tardigrade.sh/notes/bitter-lesson-agent-memory).
 
 Full evaluation trajectories, predictions, official grades, and cost logs are published on HuggingFace at [clavia-labs/agent-memory-benchmarks](https://huggingface.co/datasets/clavia-labs/agent-memory-benchmarks).
 
@@ -19,7 +19,7 @@ Set provider keys in your shell before running evaluations:
 
 ```sh
 export OPENAI_API_KEY=...
-export OPENROUTER_API_KEY=...   # required for LongMemEval V2 Qwen3.5-9B reader
+export OPENROUTER_API_KEY=...   # required for Anthropic models (e.g. anthropic/claude-*) and LongMemEval V2 reader
 export DATASETS_DIR=/path/to/datasets
 ```
 

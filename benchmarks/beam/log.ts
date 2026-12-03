@@ -68,7 +68,7 @@ interface UsageCall {
   readonly usd: number | null
 }
 
-type ProviderKind = "openai" | "vercel"
+type ProviderKind = "openai" | "openrouter" | "vercel"
 
 const MODEL_PRICING: Record<string, { readonly inputPerM: number; readonly cachedPerM: number; readonly outputPerM: number }> = {
   "gpt-6-luna": { inputPerM: 0.1, cachedPerM: 0.01, outputPerM: 0.5 },
@@ -198,6 +198,11 @@ function parseArgs(argv: readonly string[]) {
 }
 
 function resolveApiKey(provider: ProviderKind): { readonly envName: string; readonly apiKey: string } {
+  if (provider === "openrouter") {
+    const key = process.env.OPENROUTER_API_KEY
+    if (!key) throw new Error("Set OPENROUTER_API_KEY.")
+    return { envName: "OPENROUTER_API_KEY", apiKey: key }
+  }
   if (provider === "vercel") {
     const key = process.env.VERCEL_AIG_KEY
     if (!key) throw new Error("Set VERCEL_AIG_KEY.")
@@ -217,17 +222,20 @@ function gitHead(cwd: string): string {
 }
 
 function makeServices(provider: ProviderKind, modelId: string, reasoningEffort: string, envName: string, apiKey: string) {
-  const lockProvider = provider === "vercel" ? "openrouter" : provider
-  const connection = provider === "vercel"
-    ? { protocol: "openai-chat-completions" as const, baseUrl: "https://ai-gateway.vercel.sh/v1", env: [envName] }
-    : { protocol: "openai-responses" as const, baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: [envName] }
+  const isChatRouted = provider === "openrouter" || provider === "vercel"
+  const lockProvider = isChatRouted ? "openrouter" : provider
+  const connection = provider === "openrouter"
+    ? { protocol: "openai-chat-completions" as const, baseUrl: process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1", env: [envName] }
+    : provider === "vercel"
+      ? { protocol: "openai-chat-completions" as const, baseUrl: process.env.VERCEL_AIG_BASE_URL ?? "https://ai-gateway.vercel.sh/v1", env: [envName] }
+      : { protocol: "openai-responses" as const, baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: [envName] }
   const definitions: ModelLockData = {
     schema: 2,
     providers: { [lockProvider]: connection },
     models: [{
       provider: lockProvider,
       model_id: modelId,
-      contextWindowTokens: provider === "vercel" ? 1_000_000 : 1_050_000,
+      contextWindowTokens: isChatRouted ? 1_000_000 : 1_050_000,
       maxOutputTokens: 16_384,
       toolCall: true,
       structuredOutput: true,
