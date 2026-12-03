@@ -15,11 +15,19 @@ bun run smoke   # runs offline mock end-to-end tests across benchmarks
 
 `bun run setup` pins `clavia-labs/tardigrade` (`593ca911`) in `vendor/tardigrade` (or links `TARDIGRADE_DIR` / sibling `../tardigrade`; pass `--fresh` to force a clean pinned clone). Pass `--upstream` to also clone pinned commits of `LongMemEval-V2` (`2cc8c540`) and `continual-learning-bench` (`5f8c50eb`) into `vendor/` and auto-symlink `benchmarks/cl-bench/tardigrade_sessions`.
 
-Set provider keys in your shell before running evaluations:
+Set either a generic OpenAI-compatible/Anthropic endpoint (`MODEL_BASE_URL` + `MODEL_API_KEY`) or provider-specific keys before running evaluations:
 
 ```sh
+# Option A: Generic provider (works with any OpenAI-compatible gateway, vLLM, Ollama, proxy)
+export MODEL_BASE_URL=https://...
+export MODEL_API_KEY=...
+export MODEL_PROTOCOL=openai-chat-completions   # or openai-responses | anthropic-messages
+
+# Option B: Direct provider keys (auto-detected from --model)
 export OPENAI_API_KEY=...
-export OPENROUTER_API_KEY=...   # required for Anthropic models (e.g. anthropic/claude-*) and LongMemEval V2 reader
+export ANTHROPIC_API_KEY=...
+export OPENROUTER_API_KEY=...                   # also used for LongMemEval V2 Qwen3.5-9B reader
+
 export DATASETS_DIR=/path/to/datasets
 ```
 
@@ -27,6 +35,7 @@ export DATASETS_DIR=/path/to/datasets
 
 ```text
 ├── lib/
+│   ├── model.ts               # Generic provider resolver (MODEL_BASE_URL/MODEL_API_KEY -> Anthropic / OpenRouter / OpenAI)
 │   ├── sessions.ts            # Multi-session SQLite/FTS5 library (sessions_list, sessions_search, sessions_read, sessions_query)
 │   ├── wiki.ts                # Wiki library contract (wiki_list, wiki_read, wiki_search, wiki_links, wiki_note, wiki_notes, wiki_write, wiki_set_index)
 │   └── bun-wiki.ts            # SQLite/FTS5 Bun backend for the wiki and dreaming loop

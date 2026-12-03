@@ -19,6 +19,7 @@ import { wiki, wikiDreamer } from "../../lib/wiki"
 import { ModelLock, modelLockService, type ModelLockData } from "@clavia/tardigrade-model/lock"
 import { createBunHost } from "@clavia/tardigrade-platform/bun"
 import { bunWiki } from "../../lib/bun-wiki"
+import { createModelLayer } from "../../lib/model"
 import { Database } from "bun:sqlite"
 import { Effect, Layer } from "effect"
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs"
@@ -65,50 +66,7 @@ function getArg(argv: readonly string[], flag: string): string | undefined {
 }
 
 function makeModelLayer(modelId: string, reasoningEffort: string) {
-  const isRouted = modelId.includes("/")
-  const useOpenRouter = isRouted && (Boolean(process.env.OPENROUTER_API_KEY) || !process.env.VERCEL_AIG_KEY)
-  const lockProvider = isRouted ? (useOpenRouter ? "openrouter" : "vercel") : "openai"
-  const envName = isRouted ? (useOpenRouter ? "OPENROUTER_API_KEY" : "VERCEL_AIG_KEY") : "OPENAI_API_KEY"
-  const apiKey = process.env[envName]
-  if (!apiKey) throw new Error(`Set ${envName}.`)
-
-  const connection = isRouted
-    ? {
-        protocol: "openai-chat-completions" as const,
-        baseUrl: useOpenRouter
-          ? (process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1")
-          : (process.env.VERCEL_AIG_BASE_URL ?? "https://ai-gateway.vercel.sh/v1"),
-        env: [envName],
-      }
-    : { protocol: "openai-responses" as const, baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: [envName] }
-
-  const definitions: ModelLockData = {
-    schema: 2,
-    providers: { [lockProvider]: connection },
-    models: [
-      {
-        provider: lockProvider,
-        model_id: modelId,
-        contextWindowTokens: isRouted ? 1_000_000 : 1_050_000,
-        maxOutputTokens: 16_384,
-        toolCall: true,
-        structuredOutput: true,
-        inputModalities: ["text"],
-        outputModalities: ["text"],
-        options: isRouted ? { reasoning_effort: reasoningEffort } : { reasoning: { effort: reasoningEffort } },
-        source: "local-bench",
-      },
-    ],
-  }
-  const policy = {
-    default: { provider: lockProvider, model_id: modelId },
-    allow: [{ provider: lockProvider, model_ids: [modelId] }],
-  }
-  const lock = Layer.succeed(ModelLock, modelLockService(definitions, policy))
-  return liveModelServices({
-    credentials: { [envName]: apiKey },
-    timeoutMs: 180_000,
-  }).pipe(Layer.provideMerge(lock))
+  return createModelLayer({ modelId, reasoningEffort, timeoutMs: 180_000 }).live
 }
 
 function makeActor(name: string, systemPrompt: string, outputSchema?: Record<string, unknown>) {

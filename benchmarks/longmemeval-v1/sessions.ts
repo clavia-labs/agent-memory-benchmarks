@@ -22,6 +22,7 @@ import { Cause, Effect, Exit, Layer } from "effect"
 import { execSync } from "node:child_process"
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
+import { createModelLayer, resolveConnection } from "../../lib/model"
 import {
   multiSessionLog,
   multiSessionLogLayer,
@@ -120,36 +121,8 @@ function loadItemEntries(datasetPath: string, offset: number, limit?: number): r
   return sliced.map(item => () => item)
 }
 
-function makeServices(modelId: string, reasoningEffort: string, apiKey: string, sessionsDir: string, indexPath: string) {
-  const definitions: ModelLockData = {
-    schema: 2,
-    providers: {
-      openai: { protocol: "openai-responses", baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: ["OPENAI_API_KEY"] },
-    },
-    models: [
-      {
-        provider: "openai",
-        model_id: modelId,
-        contextWindowTokens: 1_050_000,
-        maxOutputTokens: 16_384,
-        toolCall: true,
-        structuredOutput: true,
-        inputModalities: ["text"],
-        outputModalities: ["text"],
-        options: { reasoning: { effort: reasoningEffort } },
-        source: "local-bench",
-      },
-    ],
-  }
-  const policy = {
-    default: { provider: "openai", model_id: modelId },
-    allow: [{ provider: "openai", model_ids: [modelId] }],
-  }
-  const lock = Layer.succeed(ModelLock, modelLockService(definitions, policy))
-  const live = liveModelServices({
-    credentials: { OPENAI_API_KEY: apiKey },
-    timeoutMs: 180_000,
-  }).pipe(Layer.provideMerge(lock))
+function makeServices(modelId: string, reasoningEffort: string, _apiKey: string, sessionsDir: string, indexPath: string) {
+  const { live } = createModelLayer({ modelId, reasoningEffort, timeoutMs: 180_000 })
 
   const toolsLayer = libraryServices([multiSessionLog]).pipe(
     Layer.provide(multiSessionLogLayer(sessionsDir, indexPath)),
@@ -286,8 +259,7 @@ async function runItem(
 
 async function main() {
   const args = parseArgs(process.argv.slice(2))
-  const apiKey = process.env.OPENAI_API_KEY
-  if (!apiKey) throw new Error("Set OPENAI_API_KEY.")
+  const { apiKey } = resolveConnection(args.model)
 
   const loaders = loadItemEntries(args.dataset, args.offset, args.limit)
   const runsDir = join(args.out, "runs")

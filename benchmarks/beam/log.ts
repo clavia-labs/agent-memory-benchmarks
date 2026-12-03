@@ -23,6 +23,7 @@ import { Cause, Effect, Exit, Layer, Schema } from "effect"
 import { execSync } from "node:child_process"
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
+import { createModelLayer, resolveConnection } from "../../lib/model"
 
 interface BeamTurn {
   readonly seq: number
@@ -197,20 +198,9 @@ function parseArgs(argv: readonly string[]) {
   }
 }
 
-function resolveApiKey(provider: ProviderKind): { readonly envName: string; readonly apiKey: string } {
-  if (provider === "openrouter") {
-    const key = process.env.OPENROUTER_API_KEY
-    if (!key) throw new Error("Set OPENROUTER_API_KEY.")
-    return { envName: "OPENROUTER_API_KEY", apiKey: key }
-  }
-  if (provider === "vercel") {
-    const key = process.env.VERCEL_AIG_KEY
-    if (!key) throw new Error("Set VERCEL_AIG_KEY.")
-    return { envName: "VERCEL_AIG_KEY", apiKey: key }
-  }
-  const key = process.env.OPENAI_API_KEY
-  if (!key) throw new Error("Set OPENAI_API_KEY.")
-  return { envName: "OPENAI_API_KEY", apiKey: key }
+function resolveApiKey(provider: ProviderKind, modelId = ""): { readonly envName: string; readonly apiKey: string } {
+  const conn = resolveConnection(modelId, provider)
+  return { envName: conn.envName, apiKey: conn.apiKey }
 }
 
 function gitHead(cwd: string): string {
@@ -221,33 +211,8 @@ function gitHead(cwd: string): string {
   }
 }
 
-function makeServices(provider: ProviderKind, modelId: string, reasoningEffort: string, envName: string, apiKey: string) {
-  const isChatRouted = provider === "openrouter" || provider === "vercel"
-  const lockProvider = isChatRouted ? "openrouter" : provider
-  const connection = provider === "openrouter"
-    ? { protocol: "openai-chat-completions" as const, baseUrl: process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1", env: [envName] }
-    : provider === "vercel"
-      ? { protocol: "openai-chat-completions" as const, baseUrl: process.env.VERCEL_AIG_BASE_URL ?? "https://ai-gateway.vercel.sh/v1", env: [envName] }
-      : { protocol: "openai-responses" as const, baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: [envName] }
-  const definitions: ModelLockData = {
-    schema: 2,
-    providers: { [lockProvider]: connection },
-    models: [{
-      provider: lockProvider,
-      model_id: modelId,
-      contextWindowTokens: isChatRouted ? 1_000_000 : 1_050_000,
-      maxOutputTokens: 16_384,
-      toolCall: true,
-      structuredOutput: true,
-      inputModalities: ["text"],
-      outputModalities: ["text"],
-      options: provider === "openai" ? { reasoning: { effort: reasoningEffort } } : { reasoning_effort: reasoningEffort },
-      source: "local-bench",
-    }],
-  }
-  const policy = { default: { provider: lockProvider, model_id: modelId }, allow: [{ provider: lockProvider, model_ids: [modelId] }] }
-  const lock = Layer.succeed(ModelLock, modelLockService(definitions, policy))
-  const live = liveModelServices({ credentials: { [envName]: apiKey }, timeoutMs: 300_000 }).pipe(Layer.provideMerge(lock))
+function makeServices(provider: ProviderKind, modelId: string, reasoningEffort: string, _envName: string, _apiKey: string) {
+  const { live } = createModelLayer({ modelId, reasoningEffort, provider, timeoutMs: 300_000 })
   const toolsLayer = libraryServices([log]).pipe(Layer.provide(journal(LOG_POLICY)))
   return Layer.mergeAll(modelInfo, modelActs, toolsLayer).pipe(Layer.provide(live))
 }

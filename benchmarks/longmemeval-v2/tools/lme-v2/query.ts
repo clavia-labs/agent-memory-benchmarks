@@ -21,6 +21,7 @@ import { Cause, Effect, Exit, Layer, Schema } from "effect"
 import { Rpc } from "effect/rpc"
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
+import { createModelLayer, resolveConnection } from "../../../../lib/model"
 import { multiSessionLog, multiSessionLogLayer } from "../../../../lib/sessions"
 
 const SYSTEM_PROMPT = [
@@ -153,35 +154,7 @@ function makeServices(
   indexPath: string,
   sandboxDir: string,
 ) {
-  const definitions: ModelLockData = {
-    schema: 2,
-    providers: {
-      openai: { protocol: "openai-responses", baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1", env: ["OPENAI_API_KEY"] },
-    },
-    models: [
-      {
-        provider: "openai",
-        model_id: modelId,
-        contextWindowTokens: 1_050_000,
-        maxOutputTokens: 16_384,
-        toolCall: true,
-        structuredOutput: true,
-        inputModalities: ["text", "image"],
-        outputModalities: ["text"],
-        options: { reasoning: { effort: reasoningEffort } },
-        source: "local-bench",
-      },
-    ],
-  }
-  const policy = {
-    default: { provider: "openai", model_id: modelId },
-    allow: [{ provider: "openai", model_ids: [modelId] }],
-  }
-  const lock = Layer.succeed(ModelLock, modelLockService(definitions, policy))
-  const live = liveModelServices({
-    credentials: { OPENAI_API_KEY: apiKey },
-    timeoutMs: 180_000,
-  }).pipe(Layer.provideMerge(lock))
+  const { live } = createModelLayer({ modelId, reasoningEffort, inputModalities: ["text", "image"], timeoutMs: 180_000 })
 
   const toolsLayer = libraryServices([multiSessionLog, screenshots]).pipe(
     Layer.provide(multiSessionLogLayer(sessionsDir, indexPath)),
@@ -287,8 +260,7 @@ function readUsageAndTrajectory(storageDir: string, modelId: string) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2))
-  const apiKey = process.env.OPENAI_API_KEY
-  if (!apiKey) throw new Error("Set OPENAI_API_KEY.")
+  const { apiKey } = resolveConnection(args.modelId)
 
   const sessionsDir = join(args.base, "sessions")
   const indexPath = join(args.base, "index.sqlite")
