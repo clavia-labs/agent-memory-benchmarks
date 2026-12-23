@@ -1,6 +1,6 @@
 # Agent Memory Benchmarks
 
-Reproducible Tardigrade agent setups, custom `sessions` and `wiki` libraries, and benchmark runners for [The bitter lesson for agent memory](https://tardigrade.sh/notes/bitter-lesson-agent-memory).
+Reproducible Tardigrade agent setups, custom `sessions` and `wiki` libraries, and benchmark runners for [The bitter lesson for agent memory](https://hatchery.build/blog/the-bitter-lesson-for-agent-memory) and [Part 2: Generating retrieval algorithms at test time](https://hatchery.build/blog/generating-retrieval-algorithms-at-test-time) (`benchmarks/frontier-memory/`).
 
 Full evaluation trajectories, predictions, official grades, and cost logs are published on HuggingFace at [clavia-labs/agent-memory-benchmarks](https://huggingface.co/datasets/clavia-labs/agent-memory-benchmarks).
 
